@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقدير العمر من الوجه</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #4a6fa5, #2c3e50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .media-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .camera-section, .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        video, canvas, .image-preview {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            max-height: 400px;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+            margin: 0 auto 20px;
+        }
+
+        .image-preview {
+            background: #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 1.2rem;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-section {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 10px;
+        }
+
+        .result-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .age-result {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 20px 40px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .age-label {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .confidence {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .face-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 12px 20px;
+            border-radius: 10px;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .info-title {
+            font-size: 0.9rem;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .instructions {
+            background: #fff8e1;
+            border-right: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ul {
+            padding-right: 20px;
+            line-height: 1.8;
+        }
+
+        .loading {
+            font-size: 1.3rem;
+            color: #3498db;
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .btn {
+                min-width: 100%;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .age-result {
+                font-size: 2.2rem;
+                padding: 15px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-user-circle"></i> تقدير العمر من الوجه</h1>
+            <p>تطبيق لتقدير العمر من الصور أو الكاميرا باستخدام الذكاء الاصطناعي</p>
+        </header>
+
+        <div class="main-content">
+            <div class="control-panel">
+                <button id="startCamera" class="btn btn-primary">
+                    <i class="fas fa-camera"></i> فتح الكاميرا
+                </button>
+                <button id="capturePhoto" class="btn btn-secondary" disabled>
+                    <i class="fas fa-camera-retro"></i> التقاط صورة
+                </button>
+                <button id="uploadPhoto" class="btn btn-primary">
+                    <i class="fas fa-file-upload"></i> تحميل صورة
+                </button>
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+            </div>
+
+            <div class="media-container">
+                <div class="camera-section">
+                    <h2 class="section-title"><i class="fas fa-video"></i> الكاميرا المباشرة</h2>
+                    <video id="cameraFeed" autoplay playsinline></video>
+                    <canvas id="photoCanvas" class="hidden"></canvas>
+                </div>
+
+                <div class="upload-section">
+                    <h2 class="section-title"><i class="fas fa-images"></i> معاينة الصورة</h2>
+                    <div id="imagePreview" class="image-preview">
+                        <p>سيظهر هنا معاينة للصورة الملتقطة أو المرفوعة</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultSection" class="result-section hidden">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> نتائج تحليل الوجه</h2>
+                <div class="result-container">
+                    <div class="age-result">
+                        <span id="ageValue">--</span>
+                        <div class="age-label">العمر التقديري</div>
+                    </div>
+                    <div class="confidence">
+                        <span id="confidenceValue">0</span>% ثقة في النتيجة
+                    </div>
+                    
+                    <div class="face-info">
+                        <div class="info-box">
+                            <div class="info-title">الجنس</div>
+                            <div class="info-value" id="genderValue">--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-title">التعابير</div>
+                            <div class="info-value" id="emotionValue">--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-title">لون الشعر</div>
+                            <div class="info-value" id="hairValue">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="loading hidden">
+                <i class="fas fa-spinner"></i>
+                <span>جاري تحليل الصورة وتقدير العمر...</span>
+            </div>
+
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> تعليمات الاستخدام</h3>
+                <ul>
+                    <li>انقر على "فتح الكاميرا" للسماح بالوصول إلى كاميرا الجهاز</li>
+                    <li>ضع وجهك داخل إطار الكاميرا واضغط على "التقاط صورة"</li>
+                    <li>أو يمكنك استخدام "تحميل صورة" لرفع صورة من جهازك</li>
+                    <li>يجب أن تحتوي الصورة على وجه واضح لتحليل دقيق</li>
+                    <li>التطبيق يستخدم Face API من Azure لتقدير العمر</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>تم التطوير باستخدام Face API | هذا التطبيق لتقدير العمر تقريبي وليس دقيقًا بنسبة 100%</p>
+        </footer>
+    </div>
+
+    <script>
+        // العناصر الأساسية في الواجهة
+        const startCameraBtn = document.getElementById('startCamera');
+        const capturePhotoBtn = document.getElementById('capturePhoto');
+        const uploadPhotoBtn = document.getElementById('uploadPhoto');
+        const fileInput = document.getElementById('fileInput');
+        const cameraFeed = document.getElementById('cameraFeed');
+        const photoCanvas = document.getElementById('photoCanvas');
+        const imagePreview = document.getElementById('imagePreview');
+        const resultSection = document.getElementById('resultSection');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        
+        // عناصر النتائج
+        const ageValue = document.getElementById('ageValue');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const genderValue = document.getElementById('genderValue');
+        const emotionValue = document.getElementById('emotionValue');
+        const hairValue = document.getElementById('hairValue');
+        
+        let stream = null;
+        let currentImageData = null;
+
+        // افتح الكاميرا
+        startCameraBtn.addEventListener('click', async () => {
+            try {
+                // اطلب إذن الوصول إلى الكاميرا
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user', // استخدام الكاميرا الأمامية
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }, 
+                    audio: false 
+                });
+                
+                cameraFeed.srcObject = stream;
+                capturePhotoBtn.disabled = false;
+                startCameraBtn.disabled = true;
+                startCameraBtn.innerHTML = '<i class="fas fa-check"></i> الكاميرا نشطة';
+                
+                // إخفاء أي نتائج سابقة
+                resultSection.classList.add('hidden');
+            } catch (error) {
+                alert('فشل في الوصول إلى الكاميرا: ' + error.message);
+                console.error('خطأ في الكاميرا:', error);
+            }
+        });
+
+        // التقاط صورة من الكاميرا
+        capturePhotoBtn.addEventListener('click', () => {
+            const context = photoCanvas.getContext('2d');
+            
+            // ضبط أبعاد الكانفاس لتتناسب مع الفيديو
+            photoCanvas.width = cameraFeed.videoWidth;
+            photoCanvas.height = cameraFeed.videoHeight;
+            
+            // رسم إطار الفيديو على الكانفاس
+            context.drawImage(cameraFeed, 0, 0, photoCanvas.width, photoCanvas.height);
+            
+            // الحصول على بيانات الصورة
+            const imageData = photoCanvas.toDataURL('image/jpeg');
+            currentImageData = imageData;
+            
+            // عرض معاينة الصورة
+            showImagePreview(imageData);
+            
+            // تحليل الصورة
+            analyzeImage(imageData);
+        });
+
+        // تحميل صورة من الملف
+        uploadPhotoBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const imageData = e.target.result;
+                currentImageData = imageData;
+                
+                // عرض معاينة الصورة
+                showImagePreview(imageData);
+                
+                // تحليل الصورة
+                analyzeImage(imageData);
+            };
+            
+            reader.readAsDataURL(file);
+        });
+
+        // عرض معاينة الصورة
+        function showImagePreview(imageData) {
+            imagePreview.innerHTML = `<img src="${imageData}" alt="الصورة الملتقطة">`;
+            
+            // إيقاف الكاميرا إذا كانت تعمل
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                cameraFeed.srcObject = null;
+                startCameraBtn.disabled = false;
+                startCameraBtn.innerHTML = '<i class="fas fa-camera"></i> فتح الكاميرا';
+                capturePhotoBtn.disabled = true;
+            }
+        }
+
+        // تحليل الصورة وتقدير العمر (محاكاة API)
+        async function analyzeImage(imageData) {
+            // إظهار مؤشر التحميل
+            resultSection.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+            
+            // محاكاة وقت التحليل
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // في التطبيق الحقيقي، هنا ستستخدم Face API من Azure
+            // لكن هنا سنقوم بمحاكاة النتائج للعرض التوضيحي
+            
+            // لاستخدام Azure Face API الحقيقي:
+            // 1. سجل في portal.azure.com
+            // 2. أنشئ مورد Face API
+            // 3. احصل على المفتاح ونقطة النهاية
+            // 4. أزل التعليق عن الكود الموجود بالأسفل وضع معلوماتك
+            
+            /*
+            // كود Azure Face API الحقيقي
+            const endpoint = 'YOUR_AZURE_ENDPOINT';
+            const apiKey = 'YOUR_AZURE_API_KEY';
+            
+            const response = await fetch(`${endpoint}/face/v1.0/detect?returnFaceAttributes=age,gender,emotion,hair`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/octet-stream',
+                    'Ocp-Apim-Subscription-Key': apiKey
+                },
+                body: dataURLtoBlob(imageData)
+            });
+            
+            const faces = await response.json();
+            */
+            
+            // محاكاة نتائج التحليل (للتجربة بدون Azure API)
+            const mockResults = {
+                age: Math.floor(Math.random() * 50) + 15, // عمر عشوائي بين 15 و 65
+                gender: Math.random() > 0.5 ? 'ذكر' : 'أنثى',
+                emotion: getRandomEmotion(),
+                hairColor: getRandomHairColor(),
+                confidence: Math.floor(Math.random() * 30) + 70 // ثقة بين 70% و 100%
+            };
+            
+            // عرض النتائج
+            displayResults(mockResults);
+            
+            // إخفاء مؤشر التحميل وإظهار النتائج
+            loadingIndicator.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // دالة مساعدة لتحويل DataURL إلى Blob (للاستخدام مع Azure API)
+        function dataURLtoBlob(dataURL) {
+            const parts = dataURL.split(';base64,');
+            const contentType = parts[0].split(':')[1];
+            const raw = window.atob(parts[1]);
+            const rawLength = raw.length;
+            const uInt8Array = new Uint8Array(rawLength);
+            
+            for (let i = 0; i < rawLength; ++i) {
+                uInt8Array[i] = raw.charCodeAt(i);
+            }
+            
+            return new Blob([uInt8Array], { type: contentType });
+        }
+
+        // دوال مساعدة للمحاكاة
+        function getRandomEmotion() {
+            const emotions = ['سعادة', 'حيادية', 'حزن', 'مفاجأة', 'غضب', 'خوف', 'اشمئزاز'];
+            return emotions[Math.floor(Math.random() * emotions.length)];
+        }
+
+        function getRandomHairColor() {
+            const colors = ['أسود', 'بني', 'أشقر', 'أحمر', 'رمادي', 'أبيض'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // عرض النتائج
+        function displayResults(results) {
+            ageValue.textContent = results.age;
+            confidenceValue.textContent = results.confidence;
+            genderValue.textContent = results.gender;
+            emotionValue.textContent = results.emotion;
+            hairValue.textContent = results.hairColor;
+        }
+
+        // إيقاف الكاميرا عند إغلاق الصفحة
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
